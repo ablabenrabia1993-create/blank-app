@@ -1,6 +1,5 @@
 import streamlit as st
 import pandas as pd
-import seaborn as sns
 import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Production Animale", layout="wide")
@@ -18,19 +17,27 @@ c3.metric("Gain moyen", f"{df['Gain_poids_kg'].mean():.1f} kg")
 st.subheader("Données des animaux")
 st.dataframe(df)
 
-st.subheader("Relation entre consommation et gain de poids")
+st.subheader("1. Consommation et gain de poids")
 fig1, ax1 = plt.subplots()
-sns.scatterplot(data=df, x="Consommation_kg_j",
-                y="Gain_poids_kg", hue="Performance", ax=ax1)
+for p in sorted(df["Performance"].unique()):
+    d = df[df["Performance"] == p]
+    ax1.scatter(d["Consommation_kg_j"], d["Gain_poids_kg"], label=f"Performance {p}")
+ax1.set_xlabel("Consommation (kg/j)")
+ax1.set_ylabel("Gain de poids (kg)")
+ax1.legend()
 st.pyplot(fig1)
 
-st.subheader("Distribution du poids")
+st.subheader("2. Distribution du poids")
 fig2, ax2 = plt.subplots()
-sns.histplot(data=df, x="Poids_kg", bins=5, kde=True, ax=ax2)
+ax2.hist(df["Poids_kg"], bins=5)
+ax2.set_xlabel("Poids (kg)")
+ax2.set_ylabel("Nombre d'animaux")
 st.pyplot(fig2)
 
-st.subheader("Gain de poids par animal")
+st.subheader("3. Gain de poids par animal")
 fig3, ax3 = plt.subplots()
-sns.barplot(data=df, x="Animal", y="Gain_poids_kg", ax=ax3)
+ax3.bar(df["Animal"], df["Gain_poids_kg"])
+ax3.set_xlabel("Animal")
+ax3.set_ylabel("Gain de poids (kg)")
 plt.xticks(rotation=45)
 st.pyplot(fig3)
